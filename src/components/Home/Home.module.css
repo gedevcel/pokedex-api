@@ -1,55 +1,115 @@
-@font-face {
-    font-family: 'Metropolis';
-    src: url('./assets/fonts/Metropolis-Bold.otf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-  }
-
 .container {
-    max-width: 1500px;
+    max-width: 1240px;
     margin: 0 auto;
     min-height: 100vh;
+
+    --text: #161616;
+    --muted: #5E5E5E;
+    --chip-bg: #FFFFFF;
+}
+
+.darkMode {
+    --text: #EEEEEE;
+    --muted: #A0A0A0;
+    --chip-bg: #1F1F1F;
+}
+
+.main {
+    padding: 8px 32px 56px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-bottom: 24px;
+}
+
+.typeFilter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.typeChip {
+    flex: none;
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--chip-bg);
+    color: var(--text);
+    box-shadow: inset 0 0 0 2px var(--chip-color);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.typeChipSelected {
+    background-color: var(--chip-color);
+    color: #FFFFFF;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.darkMode .typeChipSelected[aria-pressed="true"]:first-child {
+    color: #161616;
+    text-shadow: none;
+}
+
+.typeChipExtra {
+    display: none;
+}
+
+.moreTypes {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.moreTypes:hover {
+    color: var(--text);
+}
+
+.moreTypes svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s ease;
+}
+
+.moreTypes[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.typeChip:focus-visible,
+.moreTypes:focus-visible {
+    outline: 3px solid #FF6961;
+    outline-offset: 2px;
+}
+
+.resultCount {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 14px;
+    white-space: nowrap;
 }
 
 .cardContainer {
-    display: flex;
-    flex-wrap: wrap;
-    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
-}
-
-.loadingContainer {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-}
-
-.loadMore {
-    font-family: 'Metropolis', sans-serif !important;
-    border: 0;
-    margin-bottom: 15px;
-    transition: background-color 0.5s;
-    min-width: 15rem;
-    padding: 1rem 2rem;
-    font-size: 0.875rem;
-    line-height: 1;
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: none;
-    text-transform: uppercase;
-    background: #FF6961;
-    color: white;
-    border-radius: 50px;
-    font-weight: 500;
-}
-
-.loadMoreDarkMode {
-    color: #161616;
-}
-
-.loadMore:focus {
-    text-decoration: none;
-    outline: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    gap: 20px;
 }
 
 .pokemonNotFound {
@@ -61,4 +121,65 @@
 
     font-size: 48px;
     opacity: 0.3;
+    text-align: center;
+}
+
+/* Give the chips the full width, with the result count below. */
+@media (max-width: 1000px) {
+    .typeFilter {
+        flex-basis: 100%;
+    }
+
+    .typeChip {
+        padding: 0 12px;
+    }
+
+    .resultCount {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 700px) {
+    .main {
+        padding: 0 16px 32px;
+    }
+
+    .toolbar {
+        margin: 0 -16px 16px;
+    }
+
+    /* One scrolling row of chips on phones. */
+    .typeFilter {
+        flex: 1 1 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 12px 16px 4px;
+        scrollbar-width: none;
+    }
+
+    .typeChip {
+        padding: 0 16px;
+    }
+
+    .typeChipExtra {
+        display: block;
+    }
+
+    .moreTypes {
+        display: none;
+    }
+
+    .typeFilter::-webkit-scrollbar {
+        display: none;
+    }
+
+    .resultCount {
+        margin-left: 16px;
+        font-size: 13px;
+    }
+
+    .cardContainer {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
 }

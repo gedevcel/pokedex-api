@@ -1,154 +1,619 @@
-.container {
-    height: 90dvh;
+/* Dimmed, blurred backdrop over the grid. */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 32px 24px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: rgba(22, 22, 22, 0.38);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: fadeIn 0.2s ease-out;
 }
 
-.pokemonHeader {
-    color: #EEEEEE;
-    box-sizing: border-box;
+.dialog {
+    --surface: #FFFFFF;
+    --text: #161616;
+    --muted: #5E5E5E;
+    --line: #E6E6E6;
+
     width: 100%;
-    flex: 0.35;
+    max-width: 880px;
+    margin: auto 0;
+    box-sizing: border-box;
+    padding: 6px;
+    border-radius: 24px;
+    background-color: var(--type-color);
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px;
+    animation: slideIn 0.22s ease-out;
+}
+
+.dialog:focus {
+    outline: none;
+}
+
+.darkMode {
+    --surface: #1F1F1F;
+    --text: #EEEEEE;
+    --muted: #A0A0A0;
+    --line: #2E2E2E;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(40px); }
+}
+
+.placeholder {
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: #FFFFFF;
+    font-size: 18px;
+}
+
+/* Loading skeleton. */
+.bone {
+    display: block;
+    flex: none;
+    background-color: var(--line);
+    animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.evolutionSkeleton {
+    gap: 8px 62px;
+}
+
+.evolutionBone {
+    width: 70px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: 10px;
-    padding: 0 15px;
+    gap: 6px;
+}
 
+@keyframes pulse {
+    to { opacity: 0.45; }
+}
+
+/* Colored top with the artwork and the big pokéball. */
+.hero {
     position: relative;
+    height: 260px;
+    padding: 14px 18px 0;
+    color: #FFFFFF;
 }
 
-.pokemonInfo {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-around;
-    padding: 30px 0;
-
-    box-sizing: border-box;
-    width: 100%;
-    height: 100%;
-    color: #161616;
-    background-color: #f2f2f2;
-    border-radius: 20px;
-    flex: 0.65;
-    z-index: 1;
-}
-
-.pokemonInfoDarkMode {
-    background-color: #1F1F1F;
-    color: #EEEEEE;
-}
-
-.pokemonHeaderTop {
-    width: 100%;
-    display: flex;
-    align-items: center;
-}
-
-.pokemonSprite {
+/* Clips only the pokéball, so the artwork can overlap the panel. */
+.heroBackground {
     position: absolute;
-    bottom: -25px;
-    height: 95%;
-    z-index: 2;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
 .backgroundPokeball {
     position: absolute;
-    bottom: -60px;
-    right: 50px;
-    height: 110%;
-    z-index: 0;
+    right: 60px;
+    bottom: -80px;
+    width: 360px;
+    height: 360px;
     opacity: 0.3;
     transform: rotate(15deg);
 }
 
-.pokemonName {
+.heroTop {
+    position: relative;
+    z-index: 3;
     display: flex;
-    justify-content: space-evenly;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
 }
 
-.backIcon {
-    z-index: 1;
-    margin-right: 20px;
+.pokemonName {
+    font-size: 32px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.genus {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.heroActions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pillButton {
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.22);
+    color: #FFFFFF;
+    font-size: 13px;
     cursor: pointer;
 }
 
+.pillButton:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
 .pokemonId {
+    margin: 0 6px 0 8px;
+    font-size: 26px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.closeButton {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.22);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* Alone in the hero while loading: keep it on the right. */
+.closeButton:only-child {
     margin-left: auto;
+}
+
+.closeButton svg {
+    width: 20px;
+    height: 20px;
+}
+
+.pillButton:focus-visible,
+.closeButton:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.pokemonSprite {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: -30px;
+    width: 240px;
+    height: 240px;
+    transform: translateX(-50%);
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(2px 6px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* White (or dark) info panel. */
+.panel {
+    position: relative;
+    z-index: 1;
+    border-radius: 20px;
+    padding: 42px 32px 28px;
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.panel h3 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--type-text);
 }
 
 .pokemonTypes {
     display: flex;
-    justify-content: space-around;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 24px;
 }
 
-.pokemonType {
-    color: #EEEEEE;
-    font-size: 14px;
-    margin: 0 5px;
-    padding: 5px 10px;
+.typePill {
+    padding: 6px 16px;
     border-radius: 20px;
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: var(--chip-color);
+    color: #FFFFFF;
+    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-h2 {
-    margin: 10px 0;
+.columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 32px 40px;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.column h3:not(:first-child) {
+    margin-top: 8px;
 }
 
 .about {
-    width: 50%;
     display: flex;
-    justify-content: space-between;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 10px;
 }
 
 .aboutInfo {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.aboutInfo svg {
+    width: 30px;
+    height: 30px;
+}
+
+.caption {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.pokemonStats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.statRow {
+    display: grid;
+    grid-template-columns: 48px 34px minmax(0, 1fr);
     align-items: center;
     gap: 10px;
 }
 
-.pokemonStats {
-    width: 70%;
+.statName {
+    color: var(--type-text);
+    font-size: 13px;
+}
+
+.statValue {
+    text-align: right;
 }
 
 .statBarContainer {
-    border-radius: 10px;
-    display: inline-block;
-    width: 100%;
     height: 10px;
-    margin-bottom: 5px;
+    border-radius: 10px;
+    background-color: var(--type-track);
 }
 
 .statBar {
-    border-radius: 10px;
     height: 10px;
+    border-radius: 10px;
+    background-color: var(--type-color);
 }
 
-@media only screen and (max-width: 998px) {
-    .pokemonInfo {
-        font-size: 14px;
-        flex: 0.60;
+.totalRow {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+}
+
+.matchups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.matchup {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 5px 4px 12px;
+    border-radius: 20px;
+    background-color: var(--chip-color);
+    color: #FFFFFF;
+    font-size: 13px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.multiplier {
+    padding: 2px 7px;
+    border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.4);
+    font-size: 11px;
+    text-shadow: none;
+}
+
+.evolution {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px 2px;
+}
+
+/* Families that branch: each stage with its evolutions stacked on its right. */
+.evolutionTree,
+.evolutionBranch {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.evolutionBranches {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* A bracket joining the branches of the same stage. */
+.evolutionFork {
+    border-left: 2px solid var(--line);
+    border-radius: 12px;
+}
+
+.evolutionFork .evolutionTrigger {
+    box-sizing: border-box;
+    padding: 0 4px;
+}
+
+/* Families with many branches (Eevee): the base on top, the rest in a grid. */
+.evolutionGrid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.evolutionDown {
+    font-size: 14px;
+    line-height: 1;
+    color: var(--muted);
+}
+
+.evolutionGridItems {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 4px;
+}
+
+.evolutionGridItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+}
+
+.evolutionStage {
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+/* Fixed width, as tall as the artwork: the text wraps above the arrow. */
+.evolutionTrigger {
+    flex: none;
+    width: 58px;
+    height: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--muted);
+}
+
+.evolutionButton {
+    flex: none;
+    width: 70px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.evolutionButton img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 50%;
+    background-color: var(--type-track);
+}
+
+.evolutionCurrent img {
+    background-color: var(--type-color);
+}
+
+.evolutionButton:focus-visible {
+    outline: 3px solid var(--type-color);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+/* Dark mode, as in the original: all dark, type colors only as accents. */
+.darkMode {
+    background-color: #1F1F1F;
+    box-shadow: 0 0 0 1px #262626, rgba(0, 0, 0, 0.5) 0px 40px 60px;
+}
+
+.darkMode .panel {
+    background-color: #161616;
+    box-shadow: inset 0 0 0 1px #262626;
+}
+
+.darkMode .backgroundPokeball {
+    opacity: 0.1;
+}
+
+.darkMode .pokemonName,
+.darkMode .pokemonId {
+    text-shadow: none;
+}
+
+.darkMode .pokemonId {
+    color: var(--type-color);
+}
+
+.darkMode .pillButton,
+.darkMode .closeButton {
+    background-color: #262626;
+}
+
+.darkMode .typePill,
+.darkMode .matchup {
+    background-color: transparent;
+    border-radius: 0;
+    border-bottom: 2px solid var(--chip-color);
+    color: #EEEEEE;
+    text-shadow: none;
+}
+
+.darkMode .typePill {
+    padding: 4px 4px;
+}
+
+.darkMode .matchup {
+    padding: 3px 2px 3px 2px;
+    margin-right: 6px;
+}
+
+.darkMode .multiplier {
+    background-color: #262626;
+}
+
+.darkMode .placeholder {
+    color: #EEEEEE;
+}
+
+/* Phones: the detail takes the whole screen instead of floating. */
+@media (max-width: 600px) {
+    .overlay {
+        padding: 0;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
-    .pokemonHeader {
-        flex: 0.40;
+    .dialog {
+        max-width: none;
+        min-height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .hero {
+        height: 300px;
+        padding: 8px 10px 0;
+    }
+
+    .backgroundPokeball {
+        right: 10px;
+        bottom: -70px;
+        width: 300px;
+        height: 300px;
+    }
+
+    .pokemonName {
+        font-size: 28px;
+    }
+
+    .heroActions {
+        width: 100%;
+    }
+
+    .pokemonId {
+        margin-left: auto;
+        font-size: 22px;
+    }
+
+    .pokemonSprite {
+        width: 210px;
+        height: 210px;
+        bottom: -26px;
+    }
+
+    .panel {
+        padding: 40px 20px 32px;
+    }
+
+    .panel h3 {
+        text-align: center;
+    }
+
+    .about,
+    .matchups,
+    .evolution {
+        justify-content: space-around;
+    }
+
+    .matchups {
+        justify-content: center;
+    }
+
+    .evolution {
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .column > .evolutionTree {
+        justify-content: center;
+    }
+
+    .evolutionSkeleton {
+        gap: 32px;
+    }
+
+    .evolutionStage {
+        flex: none;
+        gap: 2px;
+    }
+
+    .evolutionButton {
+        width: 60px;
+        font-size: 11px;
+    }
+
+    .evolutionButton img {
+        width: 56px;
+        height: 56px;
+    }
+
+    .evolutionTrigger {
+        width: 52px;
+        height: 56px;
+        font-size: 10px;
     }
 }
 
-@media only screen and (max-width: 600px) {
-    .pokemonInfo {
-        font-size: 12px;
-        flex: 0.60;
-    }
-
-    .pokemonHeader {
-        flex: 0.40;
+@media (prefers-reduced-motion: reduce) {
+    .overlay,
+    .dialog,
+    .bone {
+        animation: none;
     }
 }

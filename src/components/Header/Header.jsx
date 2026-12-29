@@ -1,69 +1,58 @@
 import React from 'react';
 import styles from './Header.module.css';
-import PokeballIcon from '../Icons/PokeballIcon.jsx'
-import SearchIcon from '../Icons/SearchIcon.jsx';
-import DarkModeIcon from '../Icons/DarkModeIcon.jsx';
-import LightModeIcon from '../Icons/LightModeIcon.jsx';
 import { useContext } from 'react';
 import { DarkModeContext } from '../../App';
 
-const Header = ({ searchQuery, setSearchQuery, selectedType, setSelectedType }) => {
+const Header = ({ searchQuery, setSearchQuery }) => {
   // useContext hook to access DarkModeContext.
   const { isDarkMode, toggleDarkMode } = useContext(DarkModeContext);
 
-  // Function to handle type change in select dropdown.
-  const handleTypeChange = (event) => {
-    setSelectedType(event.target.value);
-  }
-
   // Render the component.
   return (
-    <header className={`${styles.navbar} ${isDarkMode ? styles.darkMode : styles.lightMode}`} >
+    <header className={`${styles.navbar} ${isDarkMode ? styles.darkMode : ''}`}>
       <div className={styles.logo}>
-        <PokeballIcon />
-        <span className={styles.title}>Pokédex</span>
+        <svg className={styles.logoIcon} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="12" fill="#FF6961" />
+          <path d="M2 14a12 12 0 0 0 24 0z" className={styles.logoFill} />
+          <circle cx="14" cy="14" r="12" className={styles.logoStroke} strokeWidth="2" />
+          <path d="M2 14h24" className={styles.logoStroke} strokeWidth="2" />
+          <circle cx="14" cy="14" r="4" className={`${styles.logoFill} ${styles.logoStroke}`} strokeWidth="2" />
+        </svg>
+        <h1 className={styles.title}>Pokédex</h1>
       </div>
       <div className={styles.options}>
         <div className={styles.searchBox}>
+          <label htmlFor="search" className={styles.visuallyHidden}>Search Pokémon</label>
           <input
-              className={`${styles.searchInput} ${isDarkMode ? styles.searchInputDarkMode : ''}`}
-              type="text"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search by name..."
+            id="search"
+            className={styles.field}
+            type="search"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search name or #"
           />
-          <SearchIcon />
+          <svg className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4-4" />
+          </svg>
         </div>
-        <select 
-          className={`${styles.selectType} ${isDarkMode ? styles.selectTypeDarkMode : ''}`} 
-          value={selectedType} 
-          onChange={handleTypeChange}>
-            <option value="0">All</option>
-            <option value="1">Normal</option>
-            <option value="2">Fighting</option>
-            <option value="3">Flying</option>
-            <option value="4">Poison</option>
-            <option value="5">Ground</option>
-            <option value="6">Rock</option>
-            <option value="7">Bug</option>
-            <option value="8">Ghost</option>
-            <option value="9">Steel</option>
-            <option value="10">Fire</option>
-            <option value="11">Water</option>
-            <option value="12">Grass</option>
-            <option value="13">Electric</option>
-            <option value="14">Psychic</option>
-            <option value="15">Ice</option>
-            <option value="16">Dragon</option>
-            <option value="17">Dark</option>
-            <option value="18">Fairy</option>
-        </select>
-        {isDarkMode ? (
-            <LightModeIcon onClick={toggleDarkMode}/>
+        <button
+          type="button"
+          className={styles.iconButton}
+          onClick={toggleDarkMode}
+          aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {isDarkMode ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
           ) : (
-            <DarkModeIcon onClick={toggleDarkMode}/>
-          )
-        }
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />
+            </svg>
+          )}
+        </button>
       </div>
     </header>
   );

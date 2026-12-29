@@ -1,114 +1,144 @@
 .pokemonCard {
     position: relative;
     display: flex;
-    justify-content: center;
-
-    margin-bottom: 20px;
-    padding: 20px;
-    border-radius: 20px;
-
-    text-decoration: none;
     width: 100%;
-    height: 5rem;
+    height: 132px;
+    box-sizing: border-box;
+    padding: 18px 12px 18px 20px;
+    border: 0;
+    border-radius: 20px;
     overflow: hidden;
 
-    border: 0.5px solid transparent;
+    color: #FFFFFF;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    transition: transform 0.12s ease-in-out;
 }
 
-.pokemonCardDarkMode {
-    border: 0.5px solid #262626;
-    background-color: #1F1F1F !important;
-    transition: background-color 1s;
+.pokemonCard:hover {
+    transform: scale(1.04);
+}
+
+.pokemonCard:focus-visible {
+    outline: 3px solid #FF6961;
+    outline-offset: 3px;
+}
+
+.skeleton {
+    background-color: rgba(128, 128, 128, 0.18);
+    box-shadow: none;
+    cursor: default;
+}
+
+.skeleton:hover {
+    transform: none;
 }
 
 .pokemonDetails {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    flex: 0.8;
-    color: white;
 }
 
-.pokemonInfo {
-    display: flex;
-    flex-direction: column;
+.pokemonId {
+    display: block;
+    font-size: 13px;
+    opacity: 0.85;
 }
 
-.pokemonImage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0.2;
-    z-index: 1;
+.pokemonName {
+    display: block;
+    margin-top: 2px;
+    font-size: 19px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    overflow-wrap: anywhere;
+}
 
-    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+.pokemonTypes {
+    display: flex;
+    gap: 5px;
+}
+
+.pokemonType {
+    padding: 4px 10px;
+    border-radius: 15px;
+    background-color: rgba(0, 0, 0, 0.5);
+    font-size: 11px;
 }
 
 .pokemonImageSprite {
-    height: 100px;
+    position: relative;
+    z-index: 1;
+    width: 112px;
+    height: 112px;
+    align-self: center;
+    object-fit: contain;
+    filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.35));
 }
 
 .pokemonBackground {
     position: absolute;
+    right: -18px;
+    top: -16px;
+    width: 150px;
+    height: 150px;
     opacity: 0.3;
-    right: 0px;
-    top: -10px;
-    scale: 1.25;
     transform: rotate(20deg);
-
-    height: 100px;
+    pointer-events: none;
 }
 
-.pokemonBackgroundDarkMode {
+/* Dark mode, as in the original: dark cards, type colors only as accents. */
+.pokemonCardDarkMode {
+    background-color: #1F1F1F;
+    border: 1px solid #262626;
+    box-shadow: none;
+    transition: transform 0.12s ease-in-out, background-color 0.5s ease;
+}
+
+.pokemonCardDarkMode .pokemonName {
+    text-shadow: none;
+}
+
+.pokemonCardDarkMode .pokemonType {
+    padding: 4px 2px;
+    border-radius: 0;
+    background-color: transparent;
+    border-bottom: 2px solid var(--type-color);
+    margin-right: 6px;
+}
+
+.pokemonCardDarkMode .pokemonBackground {
     opacity: 0.1;
 }
 
-.pokemonId {
-    margin-bottom: 5px;
-    filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.5));
-}
-
-.pokemonName {
-    filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.5));
-}
-
-.pokemonType {
-    font-size: 10px;
-    padding: 5px;
-    margin-right: 5px;
-}
-
-.cardContainer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-basis: calc(25% - 20px);
-    margin: 0 10px;
-
-    transition: transform 0.3s ease;
-    cursor: pointer;
-
-    transition: transform 0.1s ease-in-out;
-}
-
-.cardContainer:hover {
-    transform: scale(1.05);
-}
-
-@media only screen and (max-width: 1380px) {
-    .cardContainer {
-        flex-basis: calc(33.33% - 20px);
+@media (max-width: 700px) {
+    .pokemonCard {
+        height: 120px;
+        padding: 16px 16px 16px 20px;
     }
-}
-  
-@media only screen and (max-width: 955px) {
-    .cardContainer {
-        flex-basis: calc(50% - 20px);
+
+    .pokemonName {
+        font-size: 20px;
+    }
+
+    .pokemonImageSprite {
+        width: 104px;
+        height: 104px;
     }
 }
 
-@media only screen and (max-width: 550px) {
-    .cardContainer {
-        flex-basis: calc(100% - 20px);
+@media (prefers-reduced-motion: reduce) {
+    .pokemonCard {
+        transition: none;
+    }
+
+    .pokemonCard:hover {
+        transform: none;
     }
 }

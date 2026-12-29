@@ -1,54 +1,57 @@
 import React from 'react';
 import styles from './PokemonCard.module.css';
 import PokeBall from '../../assets/icons/pokeball-card-bg.png'
-import { useContext } from 'react';
-import { getBackgroundColorByType, getBackgroundColorByIndividualType, formatName, formatNumber } from '../../utils/pokemonUtils';
-import { getPokemonData } from '../../hooks/useFetchSinglePokemonData';
+import Artwork from '../Artwork/Artwork.jsx';
+import { memo, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { DarkModeContext } from '../../App';
+import { getTypeColor, formatName, formatNumber, getPokemonPreview } from '../../utils/pokemonUtils';
+import { usePokemonData } from '../../hooks/useFetchSinglePokemonData';
 
-const PokemonCard = ({ pokemonUrl, setIsPokemonShowing, setDisplayPokemonData }) => {
+// Placeholder card while the list loads.
+export const PokemonCardSkeleton = () => (
+	<div className={`${styles.pokemonCard} ${styles.skeleton}`} aria-hidden="true" />
+);
 
-	// Fetching Pokemon data from the API based on the URL.
-	const { pokemonData } = getPokemonData(pokemonUrl);
+const PokemonCard = ({ pokemon }) => {
+	const { id, name, types, url } = pokemon;
+	// The card is drawn from the list; the full data is only passed on to the detail modal.
+	const { pokemonData } = usePokemonData(url);
+	const navigate = useNavigate();
 	// Accessing the DarkModeContext to determine if dark mode is enabled.
 	const { isDarkMode } = useContext(DarkModeContext);
 
-	// Determine the background color of the card and types based on whether dark mode is enabled or not.
-  const backgroundColor = !isDarkMode ? getBackgroundColorByType(pokemonData) : 'transparent';
-	const backgroundColorType1 = getBackgroundColorByIndividualType(pokemonData, 0);
-	const backgroundColorType2 = getBackgroundColorByIndividualType(pokemonData, 1);
-
-	// Function to handle showing detailed information of the Pokemon on click.
+	// Open the detail modal; the route keeps it linkable and the back button closes it.
+	// The loaded data goes along, so the modal shows it without waiting.
 	const handleShowPokemon = () => {
-		setIsPokemonShowing(true);
-		setDisplayPokemonData(pokemonData);
+		const preview = pokemonData ? getPokemonPreview(pokemonData) : null;
+		navigate(`/pokemon/${name}`, { state: { fromGrid: true, preview } });
 	}
 
 	// Render the component.
 	return (
-		<div className={styles.cardContainer}>
-			{pokemonData && (
-				<div onClick={handleShowPokemon} style={{ backgroundColor: backgroundColor }} className={`${styles.pokemonCard} ${isDarkMode ? styles.pokemonCardDarkMode : ''}`}>
-					<div className={styles.pokemonDetails}>
-						<div className={styles.pokemonInfo}>
-							<span className={styles.pokemonId}>#{formatNumber(pokemonData.id)}</span>
-							<span className={styles.pokemonName}>{formatName(pokemonData.name)}</span>
-						</div>
-						<div>
-							<span style={isDarkMode ? { borderBottom: `2px solid ${backgroundColorType1}` } : { backgroundColor: 'rgba(0, 0, 0, 0.5)', borderRadius: '15px' }} className={styles.pokemonType}>{formatName(pokemonData.types[0].type.name)}</span>
-							{pokemonData.types[1] && <span style={isDarkMode ? { borderBottom: `2px solid ${backgroundColorType2}` } : { backgroundColor: 'rgba(0, 0, 0, 0.5)', borderRadius: '15px' }} className={styles.pokemonType}>{formatName(pokemonData.types[1].type.name)}</span>}
-						</div>
-					</div>
-					<div className={styles.pokemonImage}>
-						{pokemonData.sprites.other['official-artwork'].front_default && (
-							<img className={styles.pokemonImageSprite} src={pokemonData.sprites.other['official-artwork'].front_default} alt={pokemonData.name} loading='lazy' />
-						)}
-					</div>
-					<img className={`${styles.pokemonBackground} ${isDarkMode ? styles.pokemonBackgroundDarkMode : ''}`} src={PokeBall} alt={pokemonData.name}/>
-				</div>
-			)}
-		</div>
+		<button
+			type="button"
+			onClick={handleShowPokemon}
+			style={isDarkMode ? undefined : { backgroundColor: getTypeColor(types[0]) }}
+			className={`${styles.pokemonCard} ${isDarkMode ? styles.pokemonCardDarkMode : ''}`}
+			aria-label={`${formatName(name)}, number ${id}`}
+		>
+			<img className={styles.pokemonBackground} src={PokeBall} alt="" />
+			<span className={styles.pokemonDetails}>
+				<span>
+					<span className={styles.pokemonId}>#{formatNumber(id)}</span>
+					<span className={styles.pokemonName}>{formatName(name)}</span>
+				</span>
+				<span className={styles.pokemonTypes}>
+					{types.map(type => (
+						<span key={type} className={styles.pokemonType} style={{ '--type-color': getTypeColor(type) }}>{formatName(type)}</span>
+					))}
+				</span>
+			</span>
+			<Artwork id={id} className={styles.pokemonImageSprite} alt="" loading="lazy" />
+		</button>
 	);
 }
 
-export default PokemonCard;
+export default memo(PokemonCard);
